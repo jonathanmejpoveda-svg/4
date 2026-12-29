@@ -6,7 +6,7 @@ let source = fs.readFileSync("src/game.js", "utf8");
 source = source.replace(/^\(function \(\) \{[\s\S]*?\}\)\(\);\s*/, "");
 source = source.replace(/ne\(\)\.catch\([\s\S]*?\);\s*$/, "");
 source +=
-  "\nglobalThis.__api = {K, mt, gt, pt, Ht, Ft, At, It, vt, X, Ut, Yt, Wt, Dt, R, Kt, N, H};";
+  "\nglobalThis.__api = {K, mt, gt, pt, Ht, Ft, At, It, vt, X, Ut, Yt, Wt, Dt, R, Kt, N, H, se};";
 const sandbox = {
   console,
   Math,
@@ -15,7 +15,7 @@ const sandbox = {
   clearTimeout,
 };
 vm.runInNewContext(source, sandbox, { timeout: 10000 });
-const { K, mt, Ht, Ft, At, A, vt, X, Ut, R, Kt, N, H } = sandbox.__api;
+const { K, mt, Ht, Ft, At, A, vt, X, Ut, R, Kt, N, H, se } = sandbox.__api;
 
 assert.equal(mt(K).length, 0, "data registry validates");
 assert.equal(
@@ -32,6 +32,26 @@ assert.equal(
 );
 assert.equal(K.meta.zones[0].status, "playable");
 assert.equal(K.meta.ending.length, 4);
+const hubMarkup = se.prototype._hubMap.call({});
+assert.equal(
+  (hubMarkup.match(/data-act="hub-room"/g) ?? []).length,
+  7,
+  "hub renders seven interactive rooms",
+);
+for (const room of [
+  "Salón",
+  "Espejo",
+  "Cocina",
+  "Taller",
+  "Atrio (zorro)",
+  "Tienda",
+  "Pasillo + Grieta",
+])
+  assert.ok(hubMarkup.includes(room), `hub includes ${room}`);
+assert.ok(
+  hubMarkup.includes('data-tab="run"'),
+  "atrium leads to the descent UI",
+);
 
 const genA = new Ht(K);
 const genB = new Ht(K);
@@ -173,5 +193,5 @@ for (let seed = 0; seed < 100; seed++) {
   assert.ok(Object.values(dungeon.nodes).some((n) => n.type === "boss"));
 }
 console.log(
-  "Core tests passed: data, 100 seeded campaigns, inventory/progression, shift lifecycle, state validation, save-slot round-trip/delete/corruption checks.",
+  "Core tests passed: data, seven-room safehouse hub, 100 seeded campaigns, inventory/progression, shift lifecycle, state validation, save-slot round-trip/delete/corruption checks.",
 );

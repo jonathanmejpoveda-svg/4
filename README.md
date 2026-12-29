@@ -34,7 +34,7 @@ npm run check       # syntax check plus tests
 ## Game systems
 
 - Three save slots with checksummed localStorage records, backup recovery, migration, validation, and explicit delete confirmation.
-- Safehouse: BAR conversations (including Resident hints and lore grants), descent/loadout, permanent shelter upgrades, weapon unlocks, wardrobe, archive, and campaign status.
+- Safehouse: a clickable top-down floorplan hub (Salón, Espejo, Cocina, Taller, Atrio, Tienda, Pasillo + Grieta) routes into BAR conversations, wardrobe, permanent shelter upgrades, weapon unlocks, archive, and descent/loadout.
 - Eight-layer seeded campaign map, twelve original room templates, combat/elite/event/shop/rest rooms, and DJ Maggot as the fixed final encounter.
 - Vinyl Cutter, Bass Cannon, Amp Smasher; differentiated enemy/elite definitions; upgrades, relics, synergies, rewards, events, shops, and rest.
 - Five FLOW-costed DISCO SHIFT modifiers; optional post-win New Game+ levels and three challenge rules (Deadbeat, Glass Groove, Silence).

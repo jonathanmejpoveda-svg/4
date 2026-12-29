@@ -7170,7 +7170,7 @@ class se {
       (this.perf = i),
       (this.touch = o),
       (this.mobile = a),
-      (this.tab = "run"),
+      (this.tab = "hub"),
       (this.overlay = null),
       (this.blockingT = 0),
       (this.hudCache = ""),
@@ -7392,12 +7392,31 @@ class se {
       .join("")}</div>
       <button class="btn" data-act="to-menu">BACK</button></div>`;
   }
+  _hubMap() {
+    const rooms = [
+      ["salon", "Salón", "1925 × 1350", "bar", "room-salon"],
+      ["espejo", "Espejo", "1100 × 650", "look", "room-espejo"],
+      ["cocina", "Cocina", "750 × 550", "shelter", "room-cocina"],
+      ["taller", "Taller", "1000 × 1450", "arsenal", "room-taller"],
+      ["atrio", "Atrio (zorro)", "3775 × 1800", "run", "room-atrio"],
+      ["tienda", "Tienda", "1075 × 2825", "store", "room-tienda"],
+      ["pasillo", "Pasillo + Grieta", "1300 × 1250", "lore", "room-pasillo"],
+    ];
+    return `<div class="hub-map-wrap"><div class="hub-map" role="navigation" aria-label="Plano del refugio">
+      <div class="hub-grid" aria-hidden="true"></div>
+      <i class="hub-link link-salon-espejo"></i><i class="hub-link link-espejo-cocina"></i><i class="hub-link link-cocina-taller"></i><i class="hub-link link-taller-atrio"></i><i class="hub-link link-atrio-tienda"></i><i class="hub-link link-atrio-pasillo"></i>
+      ${rooms.map(([id, name, size, tab, cls]) => `<button class="hub-room ${cls}" data-act="hub-room" data-tab="${tab}" aria-label="Entrar: ${name}"><b>${name}</b><small>${size}</small></button>`).join("")}
+      <div class="hub-you" aria-label="Tu ubicación"><span>✦</span></div>
+    </div><div class="hub-caption"><b>REFUGIO · PLANTA -1</b><span>El bajo retumba detrás del hormigón. Elige una estancia.</span></div></div>`;
+  }
   _safehouse() {
     const t = this.game,
       e = t.meta.state,
       s = t.data,
       i = [
-        ["run", "DESCENT"],
+        ["hub", "PLANO"],
+        ["run", "DESCENSO"],
+        ["store", "TIENDA"],
         ["bar", "BAR"],
         ["shelter", "SHELTER"],
         ["arsenal", "ARSENAL"],
@@ -7407,58 +7426,64 @@ class se {
       ];
     let o = "";
     return (
-      this.tab === "run"
-        ? (o = `<div class="cols"><div><h3>LOADOUT</h3><div class="stack">${Object.values(
-            s.weapons,
-          )
-            .map((a) => {
-              const n = e.unlockedWeapons.includes(a.id);
-              return `<button class="card pick ${e.selectedWeapon === a.id ? "sel" : ""} ${n ? "" : "locked"}" ${n ? `data-act="weapon" data-id="${a.id}"` : "disabled"}><b>${k(a.name)}</b> <span class="tag">${a.family}</span><br><small>${k(a.desc)}</small>${n ? "" : "<br><small>🔒 unlock in ARSENAL</small>"}</button>`;
-            })
-            .join("")}</div></div>
+      this.tab === "hub"
+        ? (o = this._hubMap())
+        : this.tab === "store"
+          ? (o = `<div class="hub-store"><h3>TIENDA DEL REFUGIO</h3><p>El Vinyl que regresas del descenso no se evapora. Aquí se convierte en preparación.</p><div class="hub-store-grid"><button class="card pick" data-act="tab" data-tab="shelter"><b>MEJORAS DEL REFUGIO</b><small>Resistencia, caja inicial y FLOW de salida.</small></button><button class="card pick" data-act="tab" data-tab="arsenal"><b>ARMAS</b><small>Desbloquea estilos nuevos para el próximo descenso.</small></button><button class="card pick" data-act="tab" data-tab="look"><b>ASPECTOS</b><small>Compra y equipa cosméticos permanentes.</small></button></div><p class="muted">Saldo disponible: ◉ ${e.vinyl} Vinyl</p></div>`)
+          : this.tab === "run"
+            ? (o = `<div class="cols"><div><h3>LOADOUT</h3><div class="stack">${Object.values(
+                s.weapons,
+              )
+                .map((a) => {
+                  const n = e.unlockedWeapons.includes(a.id);
+                  return `<button class="card pick ${e.selectedWeapon === a.id ? "sel" : ""} ${n ? "" : "locked"}" ${n ? `data-act="weapon" data-id="${a.id}"` : "disabled"}><b>${k(a.name)}</b> <span class="tag">${a.family}</span><br><small>${k(a.desc)}</small>${n ? "" : "<br><small>🔒 unlock in ARSENAL</small>"}</button>`;
+                })
+                .join("")}</div></div>
       <div><h3>DESCENT</h3><p>${k(s.dungeon.name)} · 8 rooms · boss: DJ Maggot</p><p class="muted">Defeats still pay Vinyl. Skill (dodges, kills, rooms) pays more.</p>
       ${t.hasSavedRun() ? '<button class="btn primary big" data-act="continue">CONTINUE RUN</button><button class="btn" data-act="start">NEW RUN (abandons saved run)</button>' : '<button class="btn primary big" data-act="start">START RUN</button>'}
       <label>Run seed <input type="text" maxlength="24" data-run-seed placeholder="random seed" autocomplete="off"></label><p class="muted">Same seed, same route. Current rules: NG+ ${e.ngPlus ?? 0}${e.challenges.length ? ` · ${e.challenges.map((x) => s.meta.challenges.find((c) => c.id === x)?.name ?? x).join(", ")}` : " · standard"}</p>
       <h3>POST-RUN RULES</h3>${e.stats.wins ? `<label>New Game+ <select data-ngplus>${Array.from({ length: s.meta.ngPlus.max + 1 }, (_, n) => `<option value="${n}" ${e.ngPlus === n ? "selected" : ""}>${n === 0 ? "OFF" : `+${n}`}</option>`).join("")}</select></label>` : '<p class="muted">Win once to unlock New Game+.</p>'}
       <div class="stack">${s.meta.challenges.map((a) => `<label class="card"><input type="checkbox" data-challenge="${a.id}" ${e.challenges.includes(a.id) ? "checked" : ""}> <b>${k(a.name)}</b><br><small>${k(a.desc)}</small></label>`).join("")}</div></div></div>`)
-        : this.tab === "bar"
-          ? (o = `<div class="cols"><div><h3>THE UNLICENSED BAR</h3><p>${k(s.meta.bar.intro)}</p><div class="stack">${s.meta.bar.topics.map((a) => `<button class="card pick" data-act="bar-talk" data-id="${a.id}">${k(a.label)}</button>`).join("")}</div></div><div><h3>THE LAST SET</h3><p>Eight layers. The booth at the bottom. DJ Maggot has held the room for forty years; nobody remembers the music before him.</p><p class="muted">The bartender is not legally allowed to serve the dead. This has never stopped them.</p></div></div>`)
-          : this.tab === "shelter"
-            ? (o = `<div class="stack">${Object.values(s.meta.shelter)
-                .map((a) => {
-                  const n = e.shelter[a.id],
-                    r = t.meta.shelterCost(a.id);
-                  return `<div class="card row"><div><b>${k(a.name)}</b> <small>Lv ${n}/${a.max}</small><br><small>${k(a.desc)}</small></div>${r === null ? '<span class="tag">MAX</span>' : `<button class="btn ${e.vinyl >= r ? "primary" : ""}" data-act="shelter" data-id="${a.id}" ${e.vinyl >= r ? "" : "disabled"}>◉ ${r}</button>`}</div>`;
-                })
-                .join("")}</div>`)
-            : this.tab === "arsenal"
-              ? (o = `<div class="stack">${Object.values(s.weapons)
-                  .map((a) => {
-                    const n = e.unlockedWeapons.includes(a.id);
-                    return `<div class="card row"><div><b>${k(a.name)}</b> <span class="tag">${a.family}</span><br><small>${k(a.desc)}</small><br><small>Base damage ${a.damage} · ${a.steps.length}-step combo</small></div>${n ? '<span class="tag">OWNED</span>' : `<button class="btn ${e.vinyl >= a.unlockCost ? "primary" : ""}" data-act="unlock" data-id="${a.id}" ${e.vinyl >= a.unlockCost ? "" : "disabled"}>◉ ${a.unlockCost}</button>`}</div>`;
-                  })
-                  .join("")}</div>`)
-              : this.tab === "look"
-                ? (o = `<div class="slot-grid">${Object.values(s.meta.cosmetics)
+            : this.tab === "bar"
+              ? (o = `<div class="cols"><div><h3>THE UNLICENSED BAR</h3><p>${k(s.meta.bar.intro)}</p><div class="stack">${s.meta.bar.topics.map((a) => `<button class="card pick" data-act="bar-talk" data-id="${a.id}">${k(a.label)}</button>`).join("")}</div></div><div><h3>THE LAST SET</h3><p>Eight layers. The booth at the bottom. DJ Maggot has held the room for forty years; nobody remembers the music before him.</p><p class="muted">The bartender is not legally allowed to serve the dead. This has never stopped them.</p></div></div>`)
+              : this.tab === "shelter"
+                ? (o = `<div class="stack">${Object.values(s.meta.shelter)
                     .map((a) => {
-                      const n = e.cosmetics.owned.includes(a.id),
-                        r = e.cosmetics.equipped === a.id;
-                      return `<div class="card"><div class="swatch"><i style="background:${a.colors.body}"></i><i style="background:${a.colors.accent}"></i><i style="background:${a.colors.glow}"></i></div><b>${k(a.name)}</b><br>${r ? '<span class="tag">EQUIPPED</span>' : n ? `<button class="btn" data-act="equip" data-id="${a.id}">EQUIP</button>` : `<button class="btn ${e.vinyl >= a.cost ? "primary" : ""}" data-act="buy-cos" data-id="${a.id}" ${e.vinyl >= a.cost ? "" : "disabled"}>◉ ${a.cost}</button>`}</div>`;
+                      const n = e.shelter[a.id],
+                        r = t.meta.shelterCost(a.id);
+                      return `<div class="card row"><div><b>${k(a.name)}</b> <small>Lv ${n}/${a.max}</small><br><small>${k(a.desc)}</small></div>${r === null ? '<span class="tag">MAX</span>' : `<button class="btn ${e.vinyl >= r ? "primary" : ""}" data-act="shelter" data-id="${a.id}" ${e.vinyl >= r ? "" : "disabled"}>◉ ${r}</button>`}</div>`;
                     })
                     .join("")}</div>`)
-                : this.tab === "lore"
-                  ? (o = `<div class="stack">${s.meta.lore
-                      .map((a) =>
-                        e.lore.includes(a.id)
-                          ? `<div class="card"><b>${k(a.title)}</b><p>${k(a.text)}</p></div>`
-                          : `<div class="card locked"><b>???</b><p class="muted">Unlocks: ${Object.entries(
-                              a.requires,
-                            )
-                              .map(([n, r]) => `${n} ≥ ${r}`)
-                              .join(", ")}</p></div>`,
-                      )
+                : this.tab === "arsenal"
+                  ? (o = `<div class="stack">${Object.values(s.weapons)
+                      .map((a) => {
+                        const n = e.unlockedWeapons.includes(a.id);
+                        return `<div class="card row"><div><b>${k(a.name)}</b> <span class="tag">${a.family}</span><br><small>${k(a.desc)}</small><br><small>Base damage ${a.damage} · ${a.steps.length}-step combo</small></div>${n ? '<span class="tag">OWNED</span>' : `<button class="btn ${e.vinyl >= a.unlockCost ? "primary" : ""}" data-act="unlock" data-id="${a.id}" ${e.vinyl >= a.unlockCost ? "" : "disabled"}>◉ ${a.unlockCost}</button>`}</div>`;
+                      })
                       .join("")}</div>`)
-                  : (o = `<div class="stack">${s.meta.zones.map((a) => `<div class="card ${a.status === "pending" ? "locked" : ""}"><b>${k(a.name)}</b> <span class="tag">${a.status.toUpperCase()}</span>${a.note ? `<p class="muted">${k(a.note)}</p>` : ""}</div>`).join("")}</div>`),
+                  : this.tab === "look"
+                    ? (o = `<div class="slot-grid">${Object.values(
+                        s.meta.cosmetics,
+                      )
+                        .map((a) => {
+                          const n = e.cosmetics.owned.includes(a.id),
+                            r = e.cosmetics.equipped === a.id;
+                          return `<div class="card"><div class="swatch"><i style="background:${a.colors.body}"></i><i style="background:${a.colors.accent}"></i><i style="background:${a.colors.glow}"></i></div><b>${k(a.name)}</b><br>${r ? '<span class="tag">EQUIPPED</span>' : n ? `<button class="btn" data-act="equip" data-id="${a.id}">EQUIP</button>` : `<button class="btn ${e.vinyl >= a.cost ? "primary" : ""}" data-act="buy-cos" data-id="${a.id}" ${e.vinyl >= a.cost ? "" : "disabled"}>◉ ${a.cost}</button>`}</div>`;
+                        })
+                        .join("")}</div>`)
+                    : this.tab === "lore"
+                      ? (o = `<div class="stack">${s.meta.lore
+                          .map((a) =>
+                            e.lore.includes(a.id)
+                              ? `<div class="card"><b>${k(a.title)}</b><p>${k(a.text)}</p></div>`
+                              : `<div class="card locked"><b>???</b><p class="muted">Unlocks: ${Object.entries(
+                                  a.requires,
+                                )
+                                  .map(([n, r]) => `${n} ≥ ${r}`)
+                                  .join(", ")}</p></div>`,
+                          )
+                          .join("")}</div>`)
+                      : (o = `<div class="stack">${s.meta.zones.map((a) => `<div class="card ${a.status === "pending" ? "locked" : ""}"><b>${k(a.name)}</b> <span class="tag">${a.status.toUpperCase()}</span>${a.note ? `<p class="muted">${k(a.note)}</p>` : ""}</div>`).join("")}</div>`),
       `<div class="panel wide"><div class="head"><h2>THE SAFEHOUSE</h2><span class="vinyl">◉ ${e.vinyl} VINYL</span></div>
       <div class="tabs">${i.map(([a, n]) => `<button class="tab ${this.tab === a ? "on" : ""}" data-act="tab" data-tab="${a}">${n}</button>`).join("")}</div>
       <div class="body">${o}</div>
@@ -7653,6 +7678,9 @@ class se {
           (s.saves.delete(+o.slot), a());
         break;
       case "tab":
+        ((this.tab = o.tab), a());
+        break;
+      case "hub-room":
         ((this.tab = o.tab), a());
         break;
       case "weapon":
