@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
+    "preview": "python3 tools/preview_server.py",
     "test": "node tests/core.test.cjs",
     "check": "node --check src/game.js && npm test",
     "format": "prettier --write src/game.js tools tests"

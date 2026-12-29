@@ -13,6 +13,7 @@ Requires Node.js 20+ (tests also run on Node 22).
 ```sh
 npm install
 npm run build       # rebuild standalone HTML from source and preserved original shell
+npm run preview     # serve the game at http://localhost:8080 (workspace live preview)
 npm test            # automated core/data/save/progression/dungeon tests
 npm run check       # syntax check plus tests
 ```
