@@ -1,0 +1,29 @@
+{
+  "name": "deadbeat-disco",
+  "version": "4.0.1",
+  "private": true,
+  "description": "DEADBEAT DISCO 4 — standalone Canvas action roguelite",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "preview": "python3 tools/preview_server.py",
+    "test": "node tests/core.test.cjs",
+    "check": "node --check src/game.js && npm test",
+    "format": "prettier --write src/game.js tools tests"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonathanmejpoveda-svg/4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jonathanmejpoveda-svg/4/issues"
+  },
+  "homepage": "https://github.com/jonathanmejpoveda-svg/4#readme",
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3"
+  }
+}
